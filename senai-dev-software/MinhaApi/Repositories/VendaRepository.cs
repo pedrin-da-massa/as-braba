@@ -1,3 +1,4 @@
+
 using MinhaApi.Models;
 using MySqlConnector;
 
@@ -26,17 +27,17 @@ public class VendaRepository : IVendaRepository
         const string sql = """
             SELECT
                 v.id,
-                v.cliente_id,
+                v.id_cliente AS cliente_id,
                 c.nome AS nome_cliente,
-                v.produto_id,
+                v.id_produto AS produto_id,
                 p.nome AS nome_produto,
                 v.quantidade,
-                v.preco_unitario,
-                v.valor_total,
+                v.valor_unitario AS preco_unitario,
+                v.total_venda AS valor_total,
                 v.data_venda
-            FROM vendas v
-            INNER JOIN clientes c ON c.id = v.cliente_id
-            INNER JOIN produto p ON p.id = v.produto_id
+            FROM venda v
+            INNER JOIN cliente c ON c.id = v.id_cliente
+            INNER JOIN produto p ON p.id = v.id_produto
             ORDER BY v.id DESC;
             """;
 
@@ -71,18 +72,17 @@ public class VendaRepository : IVendaRepository
         const string sql = """
             SELECT
                 v.id,
-                v.cliente_id,
+                v.id_cliente AS cliente_id,
                 c.nome AS nome_cliente,
-                v.produto_id,
+                v.id_produto AS produto_id,
                 p.nome AS nome_produto,
                 v.quantidade,
-                v.preco_unitario,
-                v.valor_total,
+                v.valor_unitario AS preco_unitario,
+                v.total_venda AS valor_total,
                 v.data_venda
-            FROM vendas v
-            INNER JOIN clientes c ON c.id = v.cliente_id
-            INNER JOIN produto p ON p.id = v.produto_id
-            ORDER BY v.id DESC;
+            FROM venda v
+            INNER JOIN cliente c ON c.id = v.id_cliente
+            INNER JOIN produto p ON p.id = v.id_produto
             WHERE v.id = @Id;
             """;
 
@@ -110,7 +110,7 @@ public class VendaRepository : IVendaRepository
         };
     }
 
-    // Registrar a venda e baixar o estoque na mesma transação
+    // Registrar venda e baixar estoque na mesma transação
     public Venda RealizarVendaComBaixaEstoque(Venda venda)
     {
         using var conn = new MySqlConnection(_connectionString);
@@ -147,12 +147,12 @@ public class VendaRepository : IVendaRepository
             }
 
             const string sqlVenda = """
-                INSERT INTO vendas
-                    (cliente_id, produto_id, quantidade,
-                     preco_unitario, valor_total, data_venda)
+                INSERT INTO venda
+                    (id_cliente, id_produto, data_venda,
+                     valor_unitario, quantidade, total_venda)
                 VALUES
-                    (@ClienteId, @ProdutoId, @Quantidade,
-                     @PrecoUnitario, @ValorTotal, @DataVenda);
+                    (@ClienteId, @ProdutoId, @DataVenda,
+                     @PrecoUnitario, @Quantidade, @ValorTotal);
                 """;
 
             using var cmdVenda = new MySqlCommand(
@@ -165,16 +165,16 @@ public class VendaRepository : IVendaRepository
                 "@ProdutoId", venda.ProdutoId);
 
             cmdVenda.Parameters.AddWithValue(
-                "@Quantidade", venda.Quantidade);
+                "@DataVenda", venda.DataVenda);
 
             cmdVenda.Parameters.AddWithValue(
                 "@PrecoUnitario", venda.PrecoUnitario);
 
             cmdVenda.Parameters.AddWithValue(
-                "@ValorTotal", venda.ValorTotal);
+                "@Quantidade", venda.Quantidade);
 
             cmdVenda.Parameters.AddWithValue(
-                "@DataVenda", venda.DataVenda);
+                "@ValorTotal", venda.ValorTotal);
 
             cmdVenda.ExecuteNonQuery();
 
@@ -194,19 +194,19 @@ public class VendaRepository : IVendaRepository
         }
     }
 
-    // Inserção simples mantida para compatibilidade com o repositório
+    // Inserção simples mantida para compatibilidade
     public Venda Add(Venda venda)
     {
         using var conn = new MySqlConnection(_connectionString);
         conn.Open();
 
         const string sql = """
-            INSERT INTO vendas
-                (cliente_id, produto_id, quantidade,
-                 preco_unitario, valor_total, data_venda)
+            INSERT INTO venda
+                (id_cliente, id_produto, data_venda,
+                 valor_unitario, quantidade, total_venda)
             VALUES
-                (@ClienteId, @ProdutoId, @Quantidade,
-                 @PrecoUnitario, @ValorTotal, @DataVenda);
+                (@ClienteId, @ProdutoId, @DataVenda,
+                 @PrecoUnitario, @Quantidade, @ValorTotal);
 
             SELECT LAST_INSERT_ID();
             """;
@@ -215,10 +215,10 @@ public class VendaRepository : IVendaRepository
 
         cmd.Parameters.AddWithValue("@ClienteId", venda.ClienteId);
         cmd.Parameters.AddWithValue("@ProdutoId", venda.ProdutoId);
-        cmd.Parameters.AddWithValue("@Quantidade", venda.Quantidade);
-        cmd.Parameters.AddWithValue("@PrecoUnitario", venda.PrecoUnitario);
-        cmd.Parameters.AddWithValue("@ValorTotal", venda.ValorTotal);
         cmd.Parameters.AddWithValue("@DataVenda", venda.DataVenda);
+        cmd.Parameters.AddWithValue("@PrecoUnitario", venda.PrecoUnitario);
+        cmd.Parameters.AddWithValue("@Quantidade", venda.Quantidade);
+        cmd.Parameters.AddWithValue("@ValorTotal", venda.ValorTotal);
 
         venda.Id = Convert.ToInt32(cmd.ExecuteScalar());
 

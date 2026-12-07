@@ -24,7 +24,7 @@ public class ClienteRepository : IClienteRepository
 
         string sql = @"
             SELECT id, nome, email, cpf, ativo
-            FROM clientes";
+            FROM cliente";
 
         using var cmd = new MySqlCommand(sql, conn);
         using var reader = cmd.ExecuteReader();
@@ -54,7 +54,7 @@ public class ClienteRepository : IClienteRepository
 
         string sql = @"
             SELECT id, nome, email, cpf, ativo
-            FROM clientes
+            FROM cliente
             WHERE id = @Id";
 
         using var cmd = new MySqlCommand(sql, conn);
@@ -87,7 +87,7 @@ public class ClienteRepository : IClienteRepository
         conn.Open();
 
         string sql = @"
-            INSERT INTO clientes
+            INSERT INTO cliente
                 (nome, email, cpf, ativo)
             VALUES
                 (@Nome, @Email, @Cpf, @Ativo);
@@ -114,7 +114,7 @@ public class ClienteRepository : IClienteRepository
         conn.Open();
 
         string sql = @"
-            UPDATE clientes
+            UPDATE cliente
             SET
                 nome = @Nome,
                 email = @Email,
@@ -141,7 +141,7 @@ public class ClienteRepository : IClienteRepository
         conn.Open();
 
         string sql = @"
-            UPDATE clientes
+            UPDATE cliente
             SET ativo = false
             WHERE id = @Id";
 

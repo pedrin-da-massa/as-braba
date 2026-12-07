@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 import type { Produto } from "./types/Produto";
 import { produtoService } from "./services/produtoService";
+import ProdutoForm from "./components/ProdutoForm";
 import "./App.css";
 
 function App() {
@@ -14,15 +16,28 @@ function App() {
       setErro("");
 
       const dados = await produtoService.listar();
-
       setProdutos(dados);
     } catch (error) {
       console.error(error);
-      setErro(
-        "Não foi possível carregar os produtos. Verifique se a API está rodando."
-      );
+      setErro("Não foi possível carregar os produtos.");
     } finally {
       setCarregando(false);
+    }
+  };
+
+  const excluirProduto = async (id: number) => {
+    const confirmar = window.confirm(
+      "Tem certeza que deseja excluir este produto?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+      await produtoService.excluir(id);
+      await carregarProdutos();
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível excluir o produto.");
     }
   };
 
@@ -44,6 +59,8 @@ function App() {
       </header>
 
       <main className="conteudo">
+        <ProdutoForm onProdutoCriado={carregarProdutos} />
+
         <section className="titulo-secao">
           <div>
             <h2>Produtos</h2>
@@ -64,7 +81,6 @@ function App() {
         {!carregando && erro && (
           <div className="mensagem erro">
             <p>{erro}</p>
-
             <button onClick={carregarProdutos}>
               Tentar novamente
             </button>
@@ -102,7 +118,6 @@ function App() {
                 <div className="produto-info">
                   <div>
                     <span>Preço</span>
-
                     <strong>
                       {produto.preco.toLocaleString("pt-BR", {
                         style: "currency",
@@ -113,12 +128,16 @@ function App() {
 
                   <div>
                     <span>Estoque</span>
-
-                    <strong>
-                      {produto.estoque} unidades
-                    </strong>
+                    <strong>{produto.estoque} unidades</strong>
                   </div>
                 </div>
+
+                <button
+                  className="btn-excluir"
+                  onClick={() => excluirProduto(produto.id)}
+                >
+                  Excluir produto
+                </button>
               </article>
             ))}
           </div>
