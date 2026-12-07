@@ -181,3 +181,91 @@ td:first-child { color: #303a33; font-weight: 700; }
   .revenue-column > strong { font-size: 8px; }
   .revenue-track { height: 100px; }
 }
+
+
+/* Módulo de clientes */
+.client-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 17px;
+}
+.form-cliente, .clients-list-section {
+  padding: 21px;
+  border: 1px solid #e8ede8;
+  border-radius: 11px;
+  background: white;
+}
+.form-cliente { margin-bottom: 17px; }
+.client-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.client-form-heading h2 { margin: 0 0 5px; font: 700 14px Manrope, sans-serif; }
+.client-form-heading p { margin: 0; color: #879189; font-size: 12px; }
+.client-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.client-form-grid label {
+  display: grid;
+  gap: 7px;
+  color: #69756c;
+  font-size: 10px;
+  font-weight: 600;
+}
+.client-form-grid label span { color: #9aa39c; font-weight: 400; }
+.client-form-grid input:not([type="checkbox"]), .client-search input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e1e7e1;
+  border-radius: 7px;
+  outline: none;
+  color: #303a33;
+  background: #fbfcfb;
+  font-size: 11px;
+}
+.client-form-grid input:focus, .client-search input:focus { border-color: #8eb99a; }
+.client-form-grid .client-active-toggle {
+  display: flex;
+  align-items: center;
+  align-self: end;
+  gap: 8px;
+  min-height: 36px;
+}
+.client-active-toggle input { accent-color: #426b4b; }
+.client-submit {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  background: #294b34;
+  font-size: 11px;
+  font-weight: 700;
+}
+.client-submit:disabled { opacity: .6; cursor: wait; }
+.client-search { max-width: 430px; margin: 0 0 15px; }
+.clients-table td { vertical-align: middle; }
+.client-actions { display: flex; align-items: center; gap: 12px; }
+.client-actions button {
+  padding: 5px 0;
+  border: 0;
+  color: #426b4b;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+}
+.client-actions .client-deactivate { color: #a34e46; }
+@media (max-width: 850px) {
+  .client-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .client-summary { grid-template-columns: 1fr; gap: 10px; }
+  .client-form-grid { grid-template-columns: 1fr; }
+  .form-cliente, .clients-list-section { padding: 15px; }
+}
