@@ -1,11 +1,14 @@
-
 import { useEffect, useState } from "react";
 import type { Produto } from "./types/Produto";
 import { produtoService } from "./services/produtoService";
 import ProdutoForm from "./components/ProdutoForm";
+import Dashboard from "./components/Dashboard";
 import "./App.css";
 
+type Pagina = "dashboard" | "produtos";
+
 function App() {
+  const [pagina, setPagina] = useState<Pagina>("dashboard");
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -14,7 +17,6 @@ function App() {
     try {
       setCarregando(true);
       setErro("");
-
       const dados = await produtoService.listar();
       setProdutos(dados);
     } catch (error) {
@@ -26,10 +28,7 @@ function App() {
   };
 
   const excluirProduto = async (id: number) => {
-    const confirmar = window.confirm(
-      "Tem certeza que deseja excluir este produto?"
-    );
-
+    const confirmar = window.confirm("Tem certeza que deseja excluir este produto?");
     if (!confirmar) return;
 
     try {
@@ -37,111 +36,128 @@ function App() {
       await carregarProdutos();
     } catch (error) {
       console.error(error);
-      alert("Não foi possível excluir o produto.");
+      window.alert("Não foi possível excluir o produto.");
     }
   };
 
   useEffect(() => {
-    carregarProdutos();
-  }, []);
+    if (pagina === "produtos") carregarProdutos();
+  }, [pagina]);
 
   return (
-    <div className="app">
-      <header className="header">
-        <div>
-          <h1>Minha Loja</h1>
-          <p>Gerenciamento de produtos</p>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">AB</div>
+          <div>
+            <strong>AS BRABA</strong>
+            <span>PAINEL ADMINISTRATIVO</span>
+          </div>
         </div>
 
-        <button onClick={carregarProdutos} className="btn-atualizar">
-          Atualizar
-        </button>
-      </header>
+        <span className="menu-label">MENU PRINCIPAL</span>
+        <nav className="sidebar-nav" aria-label="Navegação principal">
+          <button
+            className={pagina === "dashboard" ? "nav-item active" : "nav-item"}
+            onClick={() => setPagina("dashboard")}
+          >
+            <span className="nav-icon">▦</span>
+            Dashboard
+          </button>
+          <button
+            className={pagina === "produtos" ? "nav-item active" : "nav-item"}
+            onClick={() => setPagina("produtos")}
+          >
+            <span className="nav-icon">□</span>
+            Produtos
+          </button>
+        </nav>
 
-      <main className="conteudo">
-        <ProdutoForm onProdutoCriado={carregarProdutos} />
+        <div className="sidebar-footer">
+          <span className="connection-dot" />
+          <span>Área administrativa</span>
+        </div>
+      </aside>
 
-        <section className="titulo-secao">
+      <main className="main-area">
+        <header className="topbar">
           <div>
-            <h2>Produtos</h2>
-            <p>Produtos cadastrados no sistema</p>
+            <span className="topbar-caption">AS BRABA / ADMINISTRAÇÃO</span>
+            <strong>{pagina === "dashboard" ? "Visão geral" : "Gerenciamento de produtos"}</strong>
           </div>
+          <span className="admin-tag">ADMIN</span>
+        </header>
 
-          <span className="contador">
-            {produtos.length} produto(s)
-          </span>
-        </section>
-
-        {carregando && (
-          <div className="mensagem">
-            <p>Carregando produtos...</p>
-          </div>
-        )}
-
-        {!carregando && erro && (
-          <div className="mensagem erro">
-            <p>{erro}</p>
-            <button onClick={carregarProdutos}>
-              Tentar novamente
-            </button>
-          </div>
-        )}
-
-        {!carregando && !erro && produtos.length === 0 && (
-          <div className="mensagem">
-            <p>Nenhum produto cadastrado.</p>
-          </div>
-        )}
-
-        {!carregando && !erro && produtos.length > 0 && (
-          <div className="produtos-grid">
-            {produtos.map((produto) => (
-              <article className="produto-card" key={produto.id}>
-                <div className="produto-topo">
-                  <span className="produto-id">
-                    #{produto.id}
-                  </span>
-
-                  <span
-                    className={
-                      produto.ativo
-                        ? "status ativo"
-                        : "status inativo"
-                    }
-                  >
-                    {produto.ativo ? "Ativo" : "Inativo"}
-                  </span>
+        <div className="page-content">
+          {pagina === "dashboard" ? (
+            <Dashboard />
+          ) : (
+            <section className="products-page">
+              <div className="page-heading">
+                <div>
+                  <span className="eyebrow">CATÁLOGO</span>
+                  <h1>Produtos</h1>
+                  <p>Cadastre, consulte e gerencie os produtos da loja.</p>
                 </div>
-
-                <h3>{produto.nome}</h3>
-
-                <div className="produto-info">
-                  <div>
-                    <span>Preço</span>
-                    <strong>
-                      {produto.preco.toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>Estoque</span>
-                    <strong>{produto.estoque} unidades</strong>
-                  </div>
-                </div>
-
-                <button
-                  className="btn-excluir"
-                  onClick={() => excluirProduto(produto.id)}
-                >
-                  Excluir produto
+                <button className="button-secondary" onClick={carregarProdutos}>
+                  Atualizar lista
                 </button>
-              </article>
-            ))}
-          </div>
-        )}
+              </div>
+
+              <ProdutoForm onProdutoCriado={carregarProdutos} />
+
+              <section className="products-section">
+                <div className="section-heading">
+                  <div>
+                    <h2>Produtos cadastrados</h2>
+                    <p>Todos os produtos registrados no sistema</p>
+                  </div>
+                  <span className="panel-count">{produtos.length}</span>
+                </div>
+
+                {carregando && <div className="empty-state">Carregando produtos...</div>}
+                {!carregando && erro && (
+                  <div className="alert-error">
+                    {erro}
+                    <button className="text-button" onClick={carregarProdutos}>Tentar novamente</button>
+                  </div>
+                )}
+                {!carregando && !erro && produtos.length === 0 && (
+                  <div className="empty-state">Nenhum produto cadastrado.</div>
+                )}
+
+                {!carregando && !erro && produtos.length > 0 && (
+                  <div className="products-grid">
+                    {produtos.map((produto) => (
+                      <article className="product-card" key={produto.id}>
+                        <div className="product-card-top">
+                          <span className="product-id">PRODUTO #{produto.id}</span>
+                          <span className={produto.ativo ? "status-pill status-active" : "status-pill status-inactive"}>
+                            {produto.ativo ? "Ativo" : "Inativo"}
+                          </span>
+                        </div>
+                        <h3>{produto.nome}</h3>
+                        <div className="product-details">
+                          <div>
+                            <span>Preço</span>
+                            <strong>{produto.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
+                          </div>
+                          <div>
+                            <span>Estoque</span>
+                            <strong>{produto.estoque} unidades</strong>
+                          </div>
+                        </div>
+                        <button className="delete-button" onClick={() => excluirProduto(produto.id)}>
+                          Excluir produto
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </section>
+          )}
+        </div>
       </main>
     </div>
   );
