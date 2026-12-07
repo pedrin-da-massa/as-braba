@@ -116,6 +116,26 @@ function Dashboard() {
         </article>
       </section>
 
+      <section className="panel revenue-panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Faturamento dos últimos 6 meses</h2>
+            <p>Valores calculados a partir das vendas registradas</p>
+          </div>
+        </div>
+        <div className="revenue-chart" role="img" aria-label="Gráfico de faturamento dos últimos seis meses">
+          {meses.map((mes) => (
+            <div className="revenue-column" key={mes.chave}>
+              <strong>{mes.total > 0 ? moeda(mes.total) : "—"}</strong>
+              <div className="revenue-track">
+                <span style={{ height: `${mes.total > 0 ? Math.max((mes.total / maiorMes) * 100, 4) : 0}%` }} />
+              </div>
+              <small>{mes.nome}</small>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="dashboard-columns">
         <article className="panel">
           <div className="panel-heading">
