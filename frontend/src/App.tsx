@@ -3,9 +3,10 @@ import type { Produto } from "./types/Produto";
 import { produtoService } from "./services/produtoService";
 import ProdutoForm from "./components/ProdutoForm";
 import Dashboard from "./components/Dashboard";
+import ClientesPage from "./components/ClientesPage";
 import "./App.css";
 
-type Pagina = "dashboard" | "produtos";
+type Pagina = "dashboard" | "produtos" | "clientes";
 
 function App() {
   const [pagina, setPagina] = useState<Pagina>("dashboard");
@@ -71,6 +72,13 @@ function App() {
             <span className="nav-icon">□</span>
             Produtos
           </button>
+          <button
+            className={pagina === "clientes" ? "nav-item active" : "nav-item"}
+            onClick={() => setPagina("clientes")}
+          >
+            <span className="nav-icon">♙</span>
+            Clientes
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -83,7 +91,13 @@ function App() {
         <header className="topbar">
           <div>
             <span className="topbar-caption">AS BRABA / ADMINISTRAÇÃO</span>
-            <strong>{pagina === "dashboard" ? "Visão geral" : "Gerenciamento de produtos"}</strong>
+            <strong>
+            {pagina === "dashboard"
+              ? "Visão geral"
+              : pagina === "produtos"
+                ? "Gerenciamento de produtos"
+                : "Gerenciamento de clientes"}
+          </strong>
           </div>
           <span className="admin-tag">ADMIN</span>
         </header>
@@ -91,6 +105,8 @@ function App() {
         <div className="page-content">
           {pagina === "dashboard" ? (
             <Dashboard />
+          ) : pagina === "clientes" ? (
+            <ClientesPage />
           ) : (
             <section className="products-page">
               <div className="page-heading">
