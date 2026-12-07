@@ -67,6 +67,26 @@ function Dashboard() {
   const estoqueBaixo = resumo.produtos.filter(
     (produto) => produto.estoque <= 5 && produto.ativo
   );
+  const meses = Array.from({ length: 6 }, (_, index) => {
+    const data = new Date();
+    data.setDate(1);
+    data.setMonth(data.getMonth() - (5 - index));
+    return {
+      chave: `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`,
+      nome: new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(data),
+      total: 0,
+    };
+  });
+
+  resumo.vendas.forEach((venda) => {
+    const data = new Date(venda.dataVenda);
+    if (Number.isNaN(data.getTime())) return;
+    const chave = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`;
+    const mes = meses.find((item) => item.chave === chave);
+    if (mes) mes.total += Number(venda.valorTotal || 0);
+  });
+
+  const maiorMes = Math.max(...meses.map((mes) => mes.total), 1);
   const vendasRecentes = [...resumo.vendas]
     .sort(
       (a, b) =>
