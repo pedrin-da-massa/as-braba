@@ -124,6 +124,11 @@ function Dashboard({ onAbrirProdutos }: DashboardProps) {
           <strong>{dados.clientes.length}</strong>
           <small>{dados.clientes.filter((cliente) => cliente.ativo).length} clientes ativos</small>
         </article>
+        <article className="metric-card">
+          <div className="metric-top"><span>Fornecedores</span><span className="metric-icon purple">◇</span></div>
+          <strong>{dados.fornecedores.length}</strong>
+          <small>{dados.fornecedores.filter((fornecedor) => fornecedor.ativo).length} fornecedores ativos</small>
+        </article>
       </section>
 
       <section className="dashboard-panels">
